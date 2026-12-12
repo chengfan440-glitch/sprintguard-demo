@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SprintGuard — Sprint Scope-Creep &amp; Blocker Radar for Jira Software</title>
+<meta name="description" content="SprintGuard watches your running sprint and tells the team about scope creep and hidden blockers while there is still time to fix them — plus an MCP server so AI assistants can ask it directly. Built on Atlassian Forge for Codegeist 2026.">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #172b4d; background: #f4f5f7; line-height: 1.6; }
+  header.hero { background: #0747a6; color: #fff; padding: 56px 20px 48px; text-align: center; }
+  header.hero h1 { margin: 0 0 8px; font-size: 2.4rem; line-height: 1.2; }
+  header.hero p.tagline { margin: 0 auto 16px; max-width: 640px; font-size: 1.15rem; color: #dfe1e6; }
+  .badges { margin-top: 18px; }
+  .badges span { display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 4px 14px; margin: 4px; font-size: .9rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  section { background: #fff; border: 1px solid #dfe1e6; border-radius: 8px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin-top: 0; font-size: 1.4rem; color: #0747a6; }
+  h3 { margin-bottom: 4px; }
+  video { width: 100%; max-height: 480px; background: #091e42; border-radius: 6px; display: block; }
+  .video-note { font-size: .9rem; color: #5e6c84; margin-top: 10px; }
+  .video-note a { color: #0747a6; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dfe1e6; vertical-align: top; }
+  th { color: #5e6c84; font-weight: 600; }
+  code { background: #f4f5f7; border: 1px solid #dfe1e6; border-radius: 4px; padding: 1px 6px; font-size: .9em; }
+  .shots { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .shot { border: 2px dashed #b3bac5; border-radius: 6px; padding: 32px 16px; text-align: center; color: #5e6c84; background: #fafbfc; }
+  .shot strong { display: block; color: #172b4d; margin-bottom: 4px; }
+  .score { font-size: 2rem; font-weight: 700; color: #0747a6; }
+  ol.beats li { margin-bottom: 8px; }
+  footer { text-align: center; color: #5e6c84; font-size: .9rem; padding: 0 20px 40px; }
+  footer a { color: #0747a6; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>SprintGuard</h1>
+  <p class="tagline">Sprints fail quietly, mid-sprint — SprintGuard tells the team while there is still time to fix it.</p>
+  <div class="badges">
+    <span>Codegeist 2026</span>
+    <span>Category: Software Teams</span>
+    <span>Bonus: Best MCP App (rovo:mcp)</span>
+    <span>Built on Atlassian Forge</span>
+  </div>
+</header>
+
+<main>
+  <section id="demo-video">
+    <h2>Demo video</h2>
+    <video controls preload="metadata" poster="">
+      <source src="demo.mp4" type="video/mp4">
+      Your browser does not support the video tag. You can download the demo video directly:
+      <a href="demo.mp4">demo.mp4</a>.
+    </video>
+    <p class="video-note">Under 5 minutes. The video walks through the full story: a sprint drifting off course,
+    the health score dropping, the MCP assistant answering what is blocked, and the fix closing the loop.
+    Direct link to the video file: <a href="demo.mp4">demo.mp4</a>.</p>
+  </section>
+
+  <section id="problem">
+    <h2>The problem</h2>
+    <p>Sprint failure is rarely decided at planning time. It usually happens quietly, mid-sprint, in two ways:</p>
+    <ol>
+      <li><strong>Scope creep</strong> — requirements and story points keep being added after the sprint starts, diluting the committed goal.</li>
+      <li><strong>Hidden blockers</strong> — an issue sits blocked for days with nobody noticing, or one person carries far more work than everyone else.</li>
+    </ol>
+    <p>Teams usually discover both at the retrospective — when it is already too late. Jira's built-in reports show a burndown chart, but they never proactively tell you <em>“this sprint is going wrong, here is where, fix this first.”</em></p>
+  </section>
+
+  <section id="how-it-works">
+    <h2>How SprintGuard works</h2>
+    <h3>Project page — “Sprint Health” dashboard</h3>
+    <p>Open the Jira project page and see a health score from <span class="score">0–100</span>, with four sub-scores — scope stability, blocking, staleness, and load balance — plus the list of scope changes, blocked / ageing issues, and load-imbalance warnings. Opening the page registers the project for hourly snapshots.</p>
+    <h3>Issue panel</h3>
+    <p>Every issue shows its sprint context: is it blocked, how many days it has been idle, and whether it joined the sprint after the sprint started.</p>
+    <h3>Hourly snapshots</h3>
+    <p>A scheduled trigger snapshots the active sprint every hour. Scope change is computed as the diff between the current sprint issue set and the snapshot — simple and reliable, no changelog API. The health score is a deterministic algorithm (no LLM, no paid Forge capabilities), recalculated after every snapshot.</p>
+    <p>Example from the demo: three requirements added mid-sprint and one issue blocked for four days move the health score from 92 to 61. Fixing one blocker moves it back up.</p>
+  </section>
+
+  <section id="mcp">
+    <h2>MCP server — ask your AI assistant</h2>
+    <p>SprintGuard exposes a read-only MCP server (<code>rovo:mcp</code>), so an AI assistant can query the live sprint state directly. All four tools are read-only — they never write Jira data.</p>
+    <table>
+      <thead>
+        <tr><th>Tool</th><th>What it answers</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>get-sprint-health</code></td><td>Health score, sub-scores, and a one-line summary for the active sprint.</td></tr>
+        <tr><td><code>list-blocked-issues</code></td><td>Blocked or idle-beyond-threshold issues in the sprint.</td></tr>
+        <tr><td><code>list-scope-changes</code></td><td>Issues added or removed since the sprint started, plus story-point drift.</td></tr>
+        <tr><td><code>suggest-next-actions</code></td><td>Next actions in priority order: unblock X, reassign Y, cut Z.</td></tr>
+      </tbody>
+    </table>
+    <p>Endpoint: <code>https://mcp.atlassian.com/forge/6844588e-94c7-4364-8466-900a83e789fd</code> (external exposure is enabled by the site admin; third-party MCP clients connect via OAuth 2.1).</p>
+  </section>
+
+  <section id="screenshots">
+    <h2>Screenshots</h2>
+    <div class="shots">
+      <div class="shot">
+        <strong>Project page — Sprint Health dashboard</strong>
+        Health score, sub-scores, scope-change list, blocked issues. (Screenshot placeholder — replaced with the real SG demo-project capture.)
+      </div>
+      <div class="shot">
+        <strong>Issue panel — sprint context on a single issue</strong>
+        Blocked status, idle days, added-after-start flag. (Screenshot placeholder — replaced with the real capture.)
+      </div>
+      <div class="shot">
+        <strong>MCP client — “What’s blocking our sprint and what should we do?”</strong>
+        Live answers from the four tools on real data. (Screenshot placeholder — replaced with the real capture.)
+      </div>
+    </div>
+  </section>
+
+  <section id="try-it">
+    <h2>Try it</h2>
+    <p><strong>Install link:</strong> <em>(to be added here once Sharing is enabled in the developer console)</em> — the Forge installation link lets judges install SprintGuard on a test site.</p>
+    <p><strong>What you need:</strong> a Jira Software project with an active sprint. Open the “Sprint Health” project page once to register the project for hourly snapshots, then watch the score move as the sprint changes.</p>
+    <p><strong>Category:</strong> Software Teams &nbsp;·&nbsp; <strong>Bonus:</strong> Best MCP App (<code>rovo:mcp</code>) &nbsp;·&nbsp; <strong>Free:</strong> no paid Forge capabilities, no LLM — the health score is a deterministic algorithm.</p>
+  </section>
+</main>
+
+<footer>
+  <p>SprintGuard — built on Atlassian Forge for Codegeist 2026. App ID: <code>6844588e-94c7-4364-8466-900a83e789fd</code>.</p>
+  <p>Demo video under 5 minutes. This page is the fallback demo page used when a public video host is unavailable; the video file is <a href="demo.mp4">demo.mp4</a>.</p>
+</footer>
+</body>
+</html>

@@ -72,12 +72,12 @@
   <section id="how-it-works">
     <h2>How SprintGuard works</h2>
     <h3>Project page — “Sprint Health” dashboard</h3>
-    <p>Open the Jira project page and see a health score from <span class="score">0–100</span>, with four sub-scores — scope stability, blocking, staleness, and load balance — plus the list of scope changes, blocked / ageing issues, and load-imbalance warnings. Opening the page registers the project for hourly snapshots.</p>
+    <p>Open the Jira project page and see a health score from <span class="score">0–100</span>, with the biggest drag factors called out, plus the list of scope changes, blocked / ageing issues, and next actions. Opening the page registers the project for hourly snapshots.</p>
     <h3>Issue panel</h3>
     <p>Every issue shows its sprint context: is it blocked, how many days it has been idle, and whether it joined the sprint after the sprint started.</p>
     <h3>Hourly snapshots</h3>
     <p>A scheduled trigger snapshots the active sprint every hour. Scope change is computed as the diff between the current sprint issue set and the snapshot — simple and reliable, no changelog API. The health score is a deterministic algorithm (no LLM, no paid Forge capabilities), recalculated after every snapshot.</p>
-    <p>Example from the demo: three requirements added mid-sprint and one issue blocked for four days move the health score from 92 to 61. Fixing one blocker moves it back up.</p>
+    <p>Example from the demo (captured 2026-12-17): three requirements added mid-sprint cost 32 points and one issue blocked for four days costs 10 more, leaving the health score at 58/100 (AT-RISK). Fixing the blocker moves it back up.</p>
   </section>
 
   <section id="mcp">
@@ -88,7 +88,7 @@
         <tr><th>Tool</th><th>What it answers</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>get-sprint-health</code></td><td>Health score, sub-scores, and a one-line summary for the active sprint.</td></tr>
+        <tr><td><code>get-sprint-health</code></td><td>Health score, breakdown, and a one-line summary for the active sprint.</td></tr>
         <tr><td><code>list-blocked-issues</code></td><td>Blocked or idle-beyond-threshold issues in the sprint.</td></tr>
         <tr><td><code>list-scope-changes</code></td><td>Issues added or removed since the sprint started, plus story-point drift.</td></tr>
         <tr><td><code>suggest-next-actions</code></td><td>Next actions in priority order: unblock X, reassign Y, cut Z.</td></tr>
@@ -98,19 +98,19 @@
   </section>
 
   <section id="screenshots">
-    <h2>Screenshots</h2>
+    <h2>Captured from the live demo</h2>
     <div class="shots">
       <div class="shot">
         <strong>Project page — Sprint Health dashboard</strong>
-        Health score, sub-scores, scope-change list, blocked issues. (Screenshot placeholder — replaced with the real SG demo-project capture.)
+        Captured 2026-12-17 from the live SG demo project: health score 58/100 (AT-RISK); drag factors −32 for 10 points added mid-sprint (43% of 23 committed) and −10 for one blocked issue; scope changes SG-6 +5, SG-7 +3, SG-8 +2; blocked issue SG-3; next actions.
       </div>
       <div class="shot">
         <strong>Issue panel — sprint context on a single issue</strong>
-        Blocked status, idle days, added-after-start flag. (Screenshot placeholder — replaced with the real capture.)
+        Captured 2026-12-17 on SG-3 (payment callback idempotency, 8 points, in progress): “Blocked by SG-9 — 4 day(s) since update”; sprint health 58/100.
       </div>
       <div class="shot">
-        <strong>MCP client — “What’s blocking our sprint and what should we do?”</strong>
-        Live answers from the four tools on real data. (Screenshot placeholder — replaced with the real capture.)
+        <strong>MCP exposure — four read-only tools, enabled</strong>
+        Captured 2026-12-17 on the site admin page: “Expose tools to MCP-compatible apps — Enabled”. The four tools share the exact health function as the dashboard, so an assistant reports the same numbers the team sees. This capture shows the exposure switch, not a client transcript.
       </div>
     </div>
   </section>
